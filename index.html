@@ -406,6 +406,72 @@ body.locked > :not(#cover) {
   display: none !important;
 }
 
+/* ================= ANIMASI COVER ================= */
+
+#cover .cover-frame {
+  animation: coverAppear 2.4s ease both;
+}
+
+#cover .cover-frame > * {
+  animation: fadeUp 1s ease both;
+}
+
+#cover .cover-frame > *:nth-child(1) { animation-delay: .2s; }
+#cover .cover-frame > *:nth-child(2) { animation-delay: .4s; }
+#cover .cover-frame > *:nth-child(3) { animation-delay: .6s; }
+#cover .cover-frame > *:nth-child(4) { animation-delay: .8s; }
+#cover .cover-frame > *:nth-child(5) { animation-delay: 1s; }
+#cover .cover-frame > *:nth-child(6) { animation-delay: 1.2s; }
+#cover .cover-frame > *:nth-child(7) { animation-delay: 1.4s; }
+
+@keyframes coverAppear {
+  from {
+    opacity: 0;
+    transform: scale(.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================= ANIMASI ISI UNDANGAN ================= */
+
+body > section:not(#cover),
+body > footer {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body > section.show-content,
+body > footer.show-content {
+  animation: sectionReveal 1.3s ease both;
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
 </style>
 </head>
 
@@ -603,11 +669,36 @@ const galleryPhotos = [
   "galeri10.jpg"
 ];
 
-/* BUKA UNDANGAN */
 
+/* ================= ANIMASI SCROLL ================= */
+
+
+function initScrollReveal() {
+  const sections = document.querySelectorAll(
+    "body > section:not(#cover), body > footer"
+  );
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show-content");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.01
+  });
+
+  sections.forEach(section => {
+    observer.observe(section);
+  });
+}
+
+/* BUKA UNDANGAN */
 function openInvitation() {
   // Buka kunci seluruh isi undangan
   document.body.classList.remove("locked");
+  setTimeout(initScrollReveal, 200);
 
   // Putar musik
   document.getElementById("weddingMusic").play().catch(() => {});
